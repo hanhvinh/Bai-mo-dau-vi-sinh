@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vi Sinh Học — Bài Mở Đầu</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Source+Serif+4:ital,wght@0,300;0,600;1,300&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:       #12241f;
+    --bg:        #f6f7f3;
+    --paper:     #ffffff;
+    --accent:    #0e7c66;
+    --accent2:   #b3541e;
+    --accent3:   #2563a8;
+    --muted:     #667a72;
+    --rule:      #dbe4dd;
+    --highlight: #eaf6f1;
+    --tag-bg:    #e3f3ec;
+  }
+
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--ink);
+    display: flex; align-items: center; gap: 0;
+    overflow-x: auto;
+    border-bottom: 3px solid var(--accent);
+  }
+  nav a {
+    color: #c9d6d0; text-decoration: none;
+    padding: 14px 18px; font-size: 12px; font-weight: 600;
+    letter-spacing: .06em; text-transform: uppercase;
+    white-space: nowrap; border-right: 1px solid #24382f;
+    transition: background .15s, color .15s;
+  }
+  nav a:hover { background: var(--accent); color: #fff; }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--ink);
+    color: #fff;
+    padding: 72px 48px 56px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: 'VSH'; position: absolute; right: -20px; top: -30px;
+    font-size: 200px; font-weight: 700; color: rgba(255,255,255,.04);
+    font-family: 'Source Serif 4', serif; pointer-events: none;
+  }
+  .hero-label {
+    font-size: 11px; font-weight: 700; letter-spacing: .18em;
+    text-transform: uppercase; color: #7fd8bd; margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-family: 'Source Serif 4', serif;
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    font-weight: 600; line-height: 1.15; margin-bottom: 10px;
+  }
+  .hero .sub {
+    font-size: 15px; color: #b7c8c1; margin-bottom: 28px; font-style: italic;
+  }
+  .hero-objectives {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+    gap: 14px; margin-top: 32px;
+  }
+  .hero-obj {
+    background: rgba(255,255,255,.07);
+    border-left: 3px solid var(--accent);
+    padding: 14px 16px; border-radius: 0 6px 6px 0;
+    font-size: 13.5px; line-height: 1.5;
+  }
+
+  /* ── LAYOUT ── */
+  main { max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ── SECTION ── */
+  .section { margin-top: 64px; scroll-margin-top: 60px; }
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    border-bottom: 2px solid var(--rule);
+    padding-bottom: 12px; margin-bottom: 32px;
+  }
+  .section-num {
+    background: var(--accent); color: #fff;
+    font-size: 11px; font-weight: 700; letter-spacing: .1em;
+    padding: 4px 10px; border-radius: 4px;
+  }
+  .section-header h2 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1.7rem; font-weight: 600;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+  }
+  .card h3 {
+    font-weight: 700; color: var(--accent);
+    margin-bottom: 12px; text-transform: uppercase; letter-spacing: .05em;
+    font-size: 12px;
+  }
+  .card p { margin-bottom: 10px; }
+
+  /* ── PROGRAM TABLE ── */
+  .prog-table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  .prog-table th { background: var(--ink); color:#fff; padding:10px 16px; text-align:left; }
+  .prog-table td { padding:9px 16px; border-bottom:1px solid var(--rule); vertical-align: top; }
+  .prog-table tr:nth-child(even) td { background:#f9fafb; }
+  .gv { font-style: italic; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+  .prog-table .stt { color: var(--accent); font-weight: 700; text-align:center; width: 40px; }
+
+  /* ── OBJECTIVE LIST ── */
+  .obj-list { counter-reset: obj; list-style: none; padding: 0; }
+  .obj-list li {
+    counter-increment: obj;
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 12px 0; border-bottom: 1px solid var(--rule);
+    font-size: 14px;
+  }
+  .obj-list li:last-child { border-bottom: none; }
+  .obj-list li::before {
+    content: counter(obj);
+    background: var(--accent); color: #fff;
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 12px; flex-shrink: 0; margin-top: 2px;
+  }
+
+  /* ── TAG LIST (Đối tượng) ── */
+  .tag-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr));
+    gap: 12px;
+  }
+  .tag-item {
+    background: var(--highlight); border: 1px solid #bfe3d5;
+    border-radius: 8px; padding: 14px 16px;
+    font-weight: 600; font-size: 13.5px; color: var(--ink);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .tag-item .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+  /* ── CLASSIFY GRID (giới phân loại) ── */
+  .classify-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+    gap: 14px; margin-top: 4px;
+  }
+  .classify-card {
+    background: var(--paper); border: 1px solid var(--rule);
+    border-top: 4px solid var(--accent);
+    border-radius: 8px; padding: 18px 20px;
+  }
+  .classify-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--accent2);}
+  .classify-card p { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .classify-card ul { padding-left: 18px; font-size: 13px; color: var(--muted); }
+
+  /* ── FIVE KINGDOMS BAR ── */
+  .kingdom-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px;
+  }
+  .kingdom {
+    flex: 1; min-width: 130px; text-align: center;
+    padding: 16px 10px; border-radius: 8px; font-weight: 700; font-size: 13px;
+    color: #fff;
+  }
+
+  /* ── DEFINITION TREE (taxonomy units) ── */
+  .tax-flow { display: flex; flex-direction: column; gap: 0; }
+  .tax-step {
+    display: flex; gap: 20px; align-items: flex-start;
+    padding: 18px 0; border-bottom: 1px dashed var(--rule);
+  }
+  .tax-step:last-child { border-bottom: none; }
+  .tax-label {
+    min-width: 140px; font-weight: 700; color: var(--accent);
+    font-size: 13.5px; flex-shrink: 0;
+  }
+  .tax-content { font-size: 13.5px; color: var(--ink); }
+  .tax-content .ex { color: var(--muted); font-style: italic; font-size: 12.5px; margin-top: 4px; }
+
+  .binomial-box {
+    background: #0f172a; color: #e2e8f0;
+    border-radius: 10px; padding: 20px 26px; margin: 14px 0;
+    font-family: monospace; font-size: 15px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .binomial-box .example { font-style: italic; color: #7fd8bd; font-size: 16px; }
+
+  /* ── CRITERIA GRID (phân loại hình thái / sinh lý) ── */
+  .criteria-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr));
+    gap: 14px;
+  }
+  .criteria-card {
+    background: var(--highlight); border: 1px solid #bfe3d5;
+    border-radius: 8px; padding: 16px 18px;
+  }
+  .criteria-card .label { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+  .criteria-card ul { padding-left: 18px; font-size: 13px; color: var(--ink); line-height: 1.6; }
+
+  .gene-table { width:100%; border-collapse:collapse; font-size:13.5px; margin-top: 10px;}
+  .gene-table th { background: #1e3a2f; color:#fff; padding:10px 14px; text-align:left; }
+  .gene-table td { padding:9px 14px; border-bottom:1px solid var(--rule); }
+  .gene-table tr:nth-child(even) td { background: #f9fafb; }
+  .gene-table .gene { font-family: monospace; color: var(--accent2); font-weight: 700; }
+  .gene-table .sp { font-style: italic; }
+
+  .note { font-size: 12.5px; color: var(--muted); font-style: italic; margin-top: 8px; }
+
+  footer {
+    background: var(--ink); color: #93a89f;
+    text-align: center; padding: 28px; font-size: 12.5px;
+  }
+
+  @media (max-width: 640px) {
+    .hero { padding: 40px 20px; }
+    main { padding: 0 14px 60px; }
+    .card { padding: 18px; }
+    .tax-step { flex-direction: column; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#chuong-trinh">Chương Trình</a>
+  <a href="#muc-tieu">Mục Tiêu</a>
+  <a href="#gioi-thieu">Giới Thiệu VSV</a>
+  <a href="#phan-loai-gioi">Phân Loại Giới</a>
+  <a href="#phan-loai-vk">Phân Loại VK</a>
+  <a href="#hinh-thai">Hình Thái &amp; Nuôi Cấy</a>
+  <a href="#sinh-ly">Đặc Điểm Sinh Lý</a>
+  <a href="#adn">Cấu Tạo ADN</a>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-label">Bài Mở Đầu · Vi Sinh Học</div>
+  <h1>Vi Sinh Học</h1>
+  <div class="sub">Microbiology</div>
+  <div class="hero-objectives">
+    <div class="hero-obj">Trình bày được đối tượng, nhiệm vụ của Vi sinh học và vị trí của vi sinh vật trong sinh giới.</div>
+    <div class="hero-obj">Trình bày được cấu trúc tế bào vi khuẩn, virus và tác động của kháng sinh, chất kháng virus.</div>
+    <div class="hero-obj">Áp dụng được các nguyên tắc an toàn sinh học và kỹ thuật cơ bản trong phòng thí nghiệm Vi sinh.</div>
+  </div>
+</header>
+
+<main>
+
+<!-- ── CHƯƠNG TRÌNH ── -->
+<section class="section" id="chuong-trinh">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2>Chương Trình</h2>
+  </div>
+
+  <div class="card">
+    <table class="prog-table">
+      <thead><tr><th>STT</th><th>Tên bài</th><th>Giảng viên</th></tr></thead>
+      <tbody>
+        <tr><td class="stt">1</td><td>Bài mở đầu: Giới thiệu vi sinh vật học — Tế bào vi khuẩn</td><td class="gv">TS. Huỳnh Thị Ngọc Lan</td></tr>
+        <tr><td class="stt">2</td><td>Dinh dưỡng và tăng trưởng của vi khuẩn</td><td class="gv">PGS. TS. Trần Cát Đông</td></tr>
+        <tr><td class="stt">3</td><td>Sự trao đổi chất của vi sinh vật</td><td class="gv">Ths. Lê Thị Thanh Thảo</td></tr>
+        <tr><td class="stt">4</td><td>Sự liên hệ giữa vật chủ và vi khuẩn</td><td class="gv">TS. Huỳnh Thị Ngọc Lan</td></tr>
+        <tr><td class="stt">5</td><td>Phản ứng huyết thanh</td><td class="gv">Ths. Lê Tuấn Anh</td></tr>
+        <tr><td class="stt">6</td><td>Sự đề kháng kháng sinh ở vi khuẩn</td><td class="gv">Ths. Lê Tuấn Anh</td></tr>
+        <tr><td class="stt">7</td><td>Vi khuẩn gây bệnh đường không khí</td><td class="gv">TS. Huỳnh Thị Ngọc Lan</td></tr>
+        <tr><td class="stt">8</td><td>Vi khuẩn gây bệnh ngoài da</td><td class="gv">TS. Huỳnh Thị Ngọc Lan</td></tr>
+        <tr><td class="stt">9</td><td>Vi khuẩn gây bệnh đường ruột</td><td class="gv">PGS. TS. Nguyễn Tú Anh</td></tr>
+        <tr><td class="stt">10</td><td>Virus</td><td class="gv">Ths. Lê Thị Thanh Thảo</td></tr>
+        <tr><td class="stt">11</td><td>Vi khuẩn gây bệnh đường sinh dục</td><td class="gv">PGS. TS. Nguyễn Tú Anh</td></tr>
+        <tr><td class="stt" style="color:var(--ink)">—</td><td style="font-weight:700">Tổng số tiết</td><td class="gv" style="font-weight:700; color:var(--ink)">30 tiết</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── MỤC TIÊU ── -->
+<section class="section" id="muc-tieu">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2>Mục Tiêu Môn Học</h2>
+  </div>
+
+  <div class="card">
+    <h3>Kiến thức</h3>
+    <ol class="obj-list">
+      <li>Trình bày được đối tượng và nhiệm vụ của Vi sinh học, vai trò lịch sử của việc phát hiện ra vi sinh vật cùng vị trí của chúng trong sinh giới.</li>
+      <li>Trình bày được cấu trúc tế bào của vi khuẩn, virus và tác động của các kháng sinh, các chất kháng virus trên các vi sinh vật và khả năng kháng thuốc của chúng.</li>
+      <li>Trình bày được các quá trình tăng trưởng, chuyển hóa của vi khuẩn để làm cơ sở cho việc nhận định vi khuẩn, nuôi cấy hoặc kiểm soát, tiêu diệt vi khuẩn — làm cơ sở ứng dụng trong Công nghệ Sinh học và Vi sinh lâm sàng.</li>
+      <li>Trình bày được đặc điểm, khả năng gây bệnh của một số vi khuẩn, virus gây bệnh thông thường, mối quan hệ vật chủ - vi sinh vật gây bệnh.</li>
+      <li>Áp dụng được các kiến thức đã học trong nghiên cứu, phát triển thuốc, trong điều trị và phòng ngừa bệnh do vi sinh vật gây ra.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>Kỹ năng</h3>
+    <ol class="obj-list">
+      <li>Trình bày và áp dụng được vào thực hành một số nguyên tắc cơ bản của an toàn sinh học, đặc biệt là trong thao tác với vi sinh vật gây bệnh.</li>
+      <li>Thực hiện được các kỹ thuật cơ bản trong vi sinh học như cấy và phân lập vi khuẩn, nhuộm tiêu bản vi khuẩn, sử dụng kính hiển vi… Vận hành được một số thiết bị cơ bản trong phòng thí nghiệm Vi sinh.</li>
+      <li>Thực hiện được một số kỹ thuật cơ bản trong khảo sát hình thái và nhận định vi khuẩn.</li>
+      <li>Chọn lựa các loại môi trường thích hợp trong xét nghiệm các mẫu dược phẩm, kháng sinh đồ, mẫu nước. Thực hiện và biện giải được các kết quả xét nghiệm này.</li>
+      <li>Thực hiện được một số phương pháp kiểm nghiệm các chỉ tiêu sinh học của dược phẩm theo tiêu chuẩn của dược điển. Biện giải các kết quả thí nghiệm.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>Thái độ</h3>
+    <ol class="obj-list">
+      <li>Có tác phong cẩn thận, thực hiện đúng các nguyên tắc, nội qui làm việc trong phòng thí nghiệm Vi sinh.</li>
+      <li>Có thái độ làm việc nghiêm túc, hoàn thành toàn bộ nội dung học tập của môn học.</li>
+      <li>Có tinh thần hợp tác, làm việc theo nhóm.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ── GIỚI THIỆU VSV ── -->
+<section class="section" id="gioi-thieu">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2>Giới Thiệu Vi Sinh Vật Học</h2>
+  </div>
+
+  <div class="card">
+    <h3>Đối tượng nghiên cứu</h3>
+    <div class="tag-grid">
+      <div class="tag-item"><span class="dot"></span>Vi khuẩn</div>
+      <div class="tag-item"><span class="dot"></span>Virus</div>
+      <div class="tag-item"><span class="dot"></span>Vi nấm</div>
+      <div class="tag-item"><span class="dot"></span>Đơn bào</div>
+      <div class="tag-item"><span class="dot"></span>Tảo</div>
+      <div class="tag-item"><span class="dot"></span>SV đa bào ký sinh ở động vật</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Vị trí của vi sinh vật trong sinh giới</h3>
+    <p>Từ dạng chưa có tế bào (virus) đến giới khởi sinh (tế bào nhân nguyên thủy) và tiền động vật nguyên sinh (tế bào nhân thật), vi sinh vật phân nhánh thành các nhóm sinh vật nguyên sinh bậc thấp (vi khuẩn, vi khuẩn lam) và bậc cao (nấm, nấm mốc, tảo, nguyên sinh động vật) — từ đó tiếp tục tiến hóa thành động vật và thực vật.</p>
+    <div class="tax-flow" style="margin-top:10px">
+      <div class="tax-step">
+        <div class="tax-label">Dạng chưa tế bào</div>
+        <div class="tax-content">Virus — vị trí phân loại còn chưa thống nhất, là dạng ranh giới giữa vật sống và không sống.</div>
+      </div>
+      <div class="tax-step">
+        <div class="tax-label">Giới khởi sinh</div>
+        <div class="tax-content">Tế bào nhân nguyên thủy → Vi khuẩn, Vi khuẩn lam <em class="ex">(sinh vật nguyên sinh bậc thấp)</em></div>
+      </div>
+      <div class="tax-step">
+        <div class="tax-label">Tiền động vật nguyên sinh</div>
+        <div class="tax-content">Tế bào nhân thật → Nguyên sinh động vật, Nấm, Nấm mốc, Tảo (đỏ, nâu, lục…) <em class="ex">(sinh vật nguyên sinh bậc cao)</em>, tiếp tục phân hóa thành Động vật và Thực vật.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PHÂN LOẠI GIỚI ── -->
+<section class="section" id="phan-loai-gioi">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2>Lịch Sử Phân Loại Giới Sinh Vật</h2>
+  </div>
+
+  <div class="classify-grid">
+    <div class="classify-card">
+      <h4>Phân loại 2 giới</h4>
+      <p><strong>John Ray</strong> (1627–1705) và <strong>Carl Von Linnaeus</strong> (1707–1778)</p>
+      <ul><li>Thực vật</li><li>Động vật</li></ul>
+    </div>
+    <div class="classify-card">
+      <h4>Phân loại 3 giới — Giới Protista</h4>
+      <p><strong>Haeckel</strong> (1838–1919), năm 1866, thêm giới sinh vật nguyên sinh (Protista):</p>
+      <ul><li>Sinh vật nguyên sinh bậc cao</li><li>Sinh vật nguyên sinh bậc thấp</li></ul>
+    </div>
+    <div class="classify-card">
+      <h4>Phân loại 5 giới</h4>
+      <p><strong>Robert H. Whittaker</strong> (1969) và <strong>Lynn Margulis</strong> — hệ thống phân loại hiện đại:</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Hệ thống 5 giới của Whittaker &amp; Margulis</h3>
+    <div class="kingdom-bar">
+      <div class="kingdom" style="background:#0e7c66">Khởi Sinh<br><span style="font-weight:400; font-size:11px">Monera</span></div>
+      <div class="kingdom" style="background:#2563a8">Protista</div>
+      <div class="kingdom" style="background:#7c5cbf">Nấm<br><span style="font-weight:400; font-size:11px">Fungi</span></div>
+      <div class="kingdom" style="background:#b3541e">Động Vật<br><span style="font-weight:400; font-size:11px">Animalia</span></div>
+      <div class="kingdom" style="background:#2e8b57">Thực Vật<br><span style="font-weight:400; font-size:11px">Plantae</span></div>
+    </div>
+    <p class="note">Tất cả sinh vật được chia thành năm giới dựa trên cấu trúc tế bào (nhân nguyên thủy/nhân thật, đơn bào/đa bào) và phương thức dinh dưỡng (quang hợp, hấp thu, ăn).</p>
+  </div>
+</section>
+
+<!-- ── PHÂN LOẠI VI KHUẨN ── -->
+<section class="section" id="phan-loai-vk">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2>Phân Loại Vi Khuẩn</h2>
+  </div>
+
+  <div class="card">
+    <h3>Đơn vị cơ bản: Loài (species)</h3>
+    <p>Các đơn vị phân loại trên loài, từ thấp đến cao:</p>
+    <div class="tax-flow">
+      <div class="tax-step">
+        <div class="tax-label">Chi (giống)</div>
+        <div class="tax-content">Genus.</div>
+      </div>
+      <div class="tax-step">
+        <div class="tax-label">Tộc</div>
+        <div class="tax-content">Tribe, thường có tên tận cùng bằng <strong>-eae</strong>. <span class="ex">Ví dụ: Escherichieae.</span></div>
+      </div>
+      <div class="tax-step">
+        <div class="tax-label">Họ</div>
+        <div class="tax-content">Family, thường có tên tận cùng bằng <strong>-aceae</strong>. <span class="ex">Ví dụ: Enterobacteriaceae.</span></div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:20px">Danh pháp kép (binomial) — theo Linné</h3>
+    <div class="binomial-box">
+      <span>Tên Chi + Tên Loài</span>
+      <span class="example">Mycobacterium tuberculosis</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Các đơn vị dưới loài</h3>
+    <div class="tax-flow">
+      <div class="tax-step">
+        <div class="tax-label">Thứ (variety)</div>
+        <div class="tax-content">Dùng để chỉ một nhóm trong một loài nào đó.
+          <div class="ex">VD: <em>Mycobacterium tuberculosis</em> var. <em>hominis</em> (VK lao ở người), var. <em>bovis</em> (VK lao ở bò), var. <em>avium</em> (VK lao ở chim).</div>
+        </div>
+      </div>
+      <div class="tax-step">
+        <div class="tax-label">Dạng (form) / Mẫu (type)</div>
+        <div class="tax-content">
+          <div class="ex">VD: Phế cầu khuẩn <em>Diplococcus pneumoniae</em> có 80 mẫu khác nhau, trong đó các mẫu I, II, III là những dạng có độc tính mạnh nhất.</div>
+        </div>
+      </div>
+      <div class="tax-step">
+        <div class="tax-label">Chủng (strain)</div>
+        <div class="tax-content">Thuật ngữ riêng để chỉ một loài sinh vật được phân lập thuần khiết từ một nơi nào đó.
+          <div class="ex">VD: các chủng của ATCC.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HÌNH THÁI & NUÔI CẤY ── -->
+<section class="section" id="hinh-thai">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <h2>Phân Loại Dựa Vào Hình Thái</h2>
+  </div>
+
+  <div class="card">
+    <h3>1. Đặc điểm hình thái tế bào vi khuẩn</h3>
+    <div class="criteria-grid">
+      <div class="criteria-card">
+        <div class="label">Hình dạng &amp; cấu trúc</div>
+        <ul>
+          <li>Hình dạng, cách sắp xếp, kích thước, đặc điểm tế bào, nang</li>
+          <li>Tiêm mao (số lượng, cách phân bố), các thể vùi…</li>
+        </ul>
+      </div>
+      <div class="criteria-card">
+        <div class="label">Nhuộm màu</div>
+        <ul>
+          <li>Nhuộm Gram…</li>
+        </ul>
+      </div>
+      <div class="criteria-card">
+        <div class="label">Nhuộm bào tử</div>
+        <ul>
+          <li>Có hay không có bào tử</li>
+          <li>Hình dạng, kích thước, vị trí của bào tử</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2. Đặc điểm nuôi cấy</h3>
+    <div class="criteria-grid">
+      <div class="criteria-card">
+        <div class="label">Mức độ phát triển</div>
+        <ul><li>Tốc độ phát triển của vi khuẩn trên môi trường nuôi cấy</li></ul>
+      </div>
+      <div class="criteria-card">
+        <div class="label">Hình thái khuẩn lạc</div>
+        <ul>
+          <li>Hình dạng, đặc điểm bìa khuẩn lạc</li>
+          <li>Đặc tính bề mặt (trơn, bóng, xù xì)</li>
+          <li>Tính chất khuẩn lạc (trong, đục, ướt, khô, đặc, dai, nhày…)</li>
+          <li>Màu sắc, mùi…</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ĐẶC ĐIỂM SINH LÝ ── -->
+<section class="section" id="sinh-ly">
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <h2>Phân Loại Dựa Vào Đặc Điểm Sinh Lý</h2>
+  </div>
+
+  <div class="card">
+    <h3>1. Khả năng chịu đựng tác động của các yếu tố lý hóa</h3>
+    <div class="criteria-grid">
+      <div class="criteria-card">
+        <div class="label">Chịu nhiệt</div>
+        <ul><li>Nhiệt độ thấp nhất và cao nhất mà vi khuẩn có thể chịu đựng</li></ul>
+      </div>
+      <div class="criteria-card">
+        <div class="label">Chịu đựng pH môi trường</div>
+        <ul><li>Phạm vi pH có thể sinh trưởng và pH tối ưu</li></ul>
+      </div>
+      <div class="criteria-card">
+        <div class="label">Tác động của oxy</div>
+        <ul><li>Hiếu khí, kỵ khí bắt buộc hay kỵ khí không bắt buộc (kỵ khí tùy ý)</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2. Khả năng chuyển hóa các chất</h3>
+    <div class="criteria-grid">
+      <div class="criteria-card">
+        <div class="label">Phản ứng hóa sinh</div>
+        <ul>
+          <li>Khả năng khử nitrat, indol</li>
+          <li>Khả năng sinh H₂S</li>
+          <li>Khả năng huyết giải</li>
+        </ul>
+      </div>
+      <div class="criteria-card">
+        <div class="label">Khả năng lên men</div>
+        <ul><li>Sinh acid, sinh khí đối với các loại đường đơn, đường kép, đường phức, rượu</li></ul>
+      </div>
+      <div class="criteria-card">
+        <div class="label">Đặc điểm khác</div>
+        <ul>
+          <li>Khả năng thủy giải tinh bột, lipid</li>
+          <li>Khả năng phân giải urê</li>
+          <li>Khả năng đồng hóa citrat…</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>3. Khả năng gây bệnh</h3>
+    <p>Xác định thông qua <strong>đặc điểm kháng nguyên</strong> (phản ứng huyết thanh).</p>
+  </div>
+</section>
+
+<!-- ── CẤU TẠO ADN ── -->
+<section class="section" id="adn">
+  <div class="section-header">
+    <span class="section-num">08</span>
+    <h2>Phân Loại Dựa Vào Cấu Tạo ADN</h2>
+  </div>
+
+  <div class="card">
+    <h3>Tỉ lệ base nitơ</h3>
+    <p>Có thể là công cụ chứng minh quan hệ họ hàng giữa những loài khác nhau.</p>
+    <p>Tỷ lệ base của ADN trong động vật có xương sống là <strong>40% mole GC</strong> và <strong>60% mole AT</strong>; ở vi khuẩn, tỷ lệ GC biến thiên từ <strong>30 đến 70% mole</strong>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Sự tương đồng trình tự nucleotid</h3>
+    <p><em>Homology of ADN sequence</em> — phương pháp PCR (polymerase chain reaction), kết hợp với lai phân tử (hybridization), giúp định danh nhanh chóng và chính xác vi khuẩn.</p>
+
+    <table class="gene-table">
+      <thead><tr><th>Gen đích</th><th>Vi khuẩn / mục tiêu phát hiện</th></tr></thead>
+      <tbody>
+        <tr><td class="gene">16S rARN</td><td class="sp">Campylobacter coli, C. jejuni, C. lari</td></tr>
+        <tr><td class="gene">LT</td><td class="sp">E. coli tạo độc tố đường ruột</td></tr>
+        <tr><td class="gene">5S rARN</td><td class="sp">Lactobacillus brevis và Saccharomyces cerevisiae</td></tr>
+        <tr><td class="gene">ctxAB</td><td class="sp">Vibrio cholerae O1</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Vi Sinh Học (Microbiology) · Bài Mở Đầu · Tài liệu học tập · Khoa Dược</p>
+</footer>
+
+</body>
+</html>
